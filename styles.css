@@ -235,3 +235,27 @@ body::after {
   .hero h1 .line > span { transform: none; }
   .fade-in { opacity: 1; }
 }
+
+/* 블로그 */
+.blog-page { padding-bottom: 5rem; }
+.blog-wrap { width: min(780px, 100%); margin: 0 auto; }
+.blog-title { margin: 0 0 .5rem; font: 400 clamp(2.6rem, 9vw, 4.5rem)/1.02 var(--display); letter-spacing: -.03em; }
+.blog-lead { margin: 0 0 2rem; color: var(--forest-2); font-size: 1.05rem; }
+.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.post-list a { display: block; padding: 1.5rem 1.6rem; border-radius: var(--radius-md); background: #fff; text-decoration: none; transition: transform .4s var(--ease); }
+.post-list a:hover { transform: translateY(-3px); }
+.post-list time, .post-date { font-size: .9rem; color: var(--muted); }
+.post-list h2 { margin: .35rem 0 .3rem; font-size: 1.3rem; line-height: 1.4; }
+.post-list p { margin: 0; color: var(--muted); }
+.post-empty { padding: 2rem; border-radius: var(--radius-md); background: #fff; color: var(--muted); text-align: center; }
+.post-back { margin: 0 0 1rem; font-weight: 600; }
+.post-back a { text-decoration: none; }
+.post h1 { margin-bottom: .5rem; line-height: 1.2; }
+.post-date { margin: 0 0 2rem; }
+.post-body { font-size: 1.06rem; line-height: 1.85; }
+.post-body h2 { margin: 2.2rem 0 .6rem; font-size: 1.35rem; }
+.post-body h3 { margin: 1.8rem 0 .5rem; font-size: 1.15rem; }
+.post-body img { width: 100%; height: auto; margin: 1.5rem 0; border-radius: var(--radius-md); }
+.post-body a { font-weight: 600; }
+.post-cta { margin-top: 3rem; padding: 1.5rem; border-radius: var(--radius-md); background: var(--straw); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.post-cta p { margin: 0; }

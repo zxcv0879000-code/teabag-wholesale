@@ -1,9 +1,40 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/blog",
+      "destination": "/api/blog"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/:file(google[0-9a-f]+).html",
+      "destination": "/api/google-verify?file=:file"
+    },
+    {
+      "source": "/:file(google[0-9a-f]+)",
+      "destination": "/api/google-verify?file=:file"
+    }
+  ],
   "headers": [
     {
       "source": "/(admin|admin/|login|signup|members)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
