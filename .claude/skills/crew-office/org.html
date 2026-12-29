@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 직원 일곱 명</title>
+<style>
+:root{--bg:#e9ecee;--card:#fbfcfc;--ink:#191d20;--sub:#56606a;--line:#b9c1c7;--seal:#c22d1c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,SUIT,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1360px;margin:0 auto;padding:40px 32px 56px}
+.boss{width:fit-content;min-width:360px;max-width:100%;margin:0 auto;background:var(--ink);color:#f3f5f6;border-radius:12px;padding:20px 32px;text-align:center}
+.boss span{font-size:18px;color:#b4bec6}
+.boss h1{font-size:40px;font-weight:600;line-height:1.25}
+.boss p{font-size:20px;color:#d5dce1}
+.stem{width:2px;height:32px;background:var(--line);margin:0 auto}
+.crew{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.crew li{position:relative;background:var(--card);border-radius:12px;padding:24px;min-height:232px;display:flex;flex-direction:column;gap:8px}
+.crew h2{font-size:26px;font-weight:600;line-height:1.3}
+.crew .r{font-size:20px;flex:1}
+.crew .c{font-size:17px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+.seal{position:absolute;right:16px;top:16px;width:52px;height:52px;border:3px solid var(--seal);border-radius:50%;color:var(--seal);font-size:16px;font-weight:600;display:grid;place-items:center;transform:rotate(-12deg)}
+.crew .empty{background:none;border:2px dashed #8b969f;color:var(--sub)}
+.crew .empty h2{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+.crew li{animation:in .4s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i)*.55s + .3s)}
+.seal{animation:st .22s ease-out both;animation-delay:calc(var(--i)*.55s + .6s)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes st{from{opacity:0;transform:rotate(-12deg) scale(1.7)}}
+}
+@media (max-width:1080px){.crew{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){main{padding:24px 16px 40px}.boss{min-width:0;width:100%;padding:20px}.boss h1{font-size:32px}.crew{grid-template-columns:1fr;gap:12px}.crew li{min-height:0;padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header class="boss"><span>대표</span><h1 id="boss">나</h1><p id="work"></p><p id="worry"></p></header>
+<div class="stem"></div>
+<ul class="crew" id="crew"></ul>
+</main>
+<script src="data.js"></script>
+<script>
+const D = window.CREW || {}, R = D.reports || {};
+const L = [
+  ['self', '강점 직원', '내 강점 찾아 줘'],
+  ['prompt', '프롬프트 직원', '내 프롬프트 봐 줘'],
+  ['breakdown', '해체 직원', '이거 왜 터졌는지 뜯어 줘'],
+  ['hook', '첫 문장 직원', '이걸로 첫 문장 열 개'],
+  ['onepage', '한 장 직원', '나를 소개하는 한 장 만들어 줘'],
+  ['map', '지도 직원', '우리 가게 지도 봐 줘'],
+  ['scale', '저울 직원', '내 일 점수 재 줘']
+];
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+document.getElementById('boss').textContent = D.boss || '나';
+document.getElementById('work').textContent = D.work || '"직원들 출근"이라고 말하면 첫 보고가 들어옵니다';
+if (D.worry) document.getElementById('worry').textContent = '요즘 고민: ' + D.worry;
+const ul = document.getElementById('crew');
+L.forEach(([k, n, c], i) => {
+  const li = el('li'); li.style.setProperty('--i', i);
+  li.append(el('h2', '', n), el('p', 'r', R[k] || '아직 보고 전입니다'), el('p', 'c', '"' + c + '"'));
+  if (R[k]) li.append(el('span', 'seal', '출근'));
+  ul.append(li);
+});
+const e = el('li', 'empty'); e.style.setProperty('--i', L.length);
+e.append(el('h2', '', '여덟 번째 자리'), el('p', 'r', '비어 있습니다. 내 일에 딱 맞는 직원은 직접 뽑아야 합니다.'));
+ul.append(e);
+</script>
+</body>
+</html>
