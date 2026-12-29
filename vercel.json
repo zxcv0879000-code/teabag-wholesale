@@ -3,7 +3,17 @@
   "headers": [
     {
       "source": "/(admin|admin/|login|signup|members)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/assistant.js": {
+      "maxDuration": 120
+    }
+  }
 }

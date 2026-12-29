@@ -39,6 +39,19 @@
     .status button { flex: 1; min-height: 46px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--forest); font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1; cursor: pointer; }
     .status button[aria-pressed=true] { background: var(--forest); border-color: var(--forest); color: var(--paper); }
     .empty-state { padding: 2rem 1rem; text-align: center; color: var(--muted); background: #fff; border-radius: 1rem; }
+    .item-actions { margin-top: .5rem; }
+    .ai-btn { width: 100%; min-height: 44px; border: 1.5px dashed var(--forest); border-radius: 10px; background: transparent; color: var(--forest); font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+    .chips button { min-height: 40px; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--forest); font-family: inherit; font-size: 15px; cursor: pointer; }
+    .chat { display: grid; gap: .6rem; margin-bottom: .8rem; }
+    .bubble { padding: .8rem 1rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bubble.me { justify-self: end; max-width: 85%; background: var(--forest); color: var(--paper); }
+    .bubble.ai { background: #fff; border: 1px solid var(--line); }
+    .bubble.ai .copy { display: block; margin-top: .6rem; min-height: 36px; padding: .3rem .8rem; border: 0; border-radius: 8px; background: var(--straw); color: var(--forest); font-family: inherit; font-weight: 600; cursor: pointer; }
+    .bubble.wait { color: var(--muted); }
+    .ask { display: flex; gap: .5rem; align-items: flex-end; }
+    .ask textarea { flex: 1; min-height: 52px; max-height: 40vh; padding: .8rem 1rem; border: 1.5px solid rgba(18,59,44,.3); border-radius: 12px; font: inherit; font-size: 16px; resize: vertical; }
+    .reset { margin-top: .6rem; min-height: 40px; padding: .3rem .8rem; border: 0; background: transparent; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
     .toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); padding: .6rem 1rem; border-radius: 999px; background: var(--forest); color: var(--paper); font-weight: 600; }
   </style>
 </head>
@@ -59,6 +72,7 @@
       <div class="tabs" role="tablist">
         <button type="button" role="tab" aria-selected="true" data-tab="inq">문의함</button>
         <button type="button" role="tab" aria-selected="false" data-tab="mem">회원</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="ai">AI 비서</button>
       </div>
 
       <div id="inqView">
@@ -69,6 +83,19 @@
       <div id="memView" hidden>
         <div class="count"><b id="memCount">0</b><span>명의 회원</span></div>
         <div class="list" id="memList"></div>
+      </div>
+      <div id="aiView" hidden>
+        <div class="chips" id="chips">
+          <button type="button">새 문의 요약해 줘</button>
+          <button type="button">오늘 누구부터 연락하면 좋을까?</button>
+          <button type="button">아직 연락 안 한 분들께 보낼 답장 써 줘</button>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="ask" id="askForm">
+          <textarea id="q" rows="2" placeholder="무엇이든 물어보세요" aria-label="AI 비서에게 물어보기"></textarea>
+          <button class="btn" type="submit" id="askBtn">보내기</button>
+        </form>
+        <button type="button" class="reset" id="resetChat">새 대화 시작 (최신 문의 다시 불러오기)</button>
       </div>
       <p class="err" id="appErr" hidden></p>
     </section>
@@ -95,6 +122,7 @@
 
     function showLogin(msg) {
       setPw('');
+      aiMessages = []; $('chat').innerHTML = '';
       $('app').hidden = true; $('logout').hidden = true; $('loginForm').hidden = false;
       $('loginErr').textContent = msg || ''; $('loginErr').hidden = !msg;
       $('pw').value = ''; $('pw').focus();
@@ -112,6 +140,7 @@
           <button type="button" class="contact" data-copy="${esc(r.contact)}">${esc(r.contact)}</button>
           <p class="tea${r.tea_type ? '' : ' empty'}">${r.tea_type ? esc(r.tea_type) : '원하는 차 종류를 적지 않았어요'}</p>
           <div class="status">${STATUSES.map((s) => `<button type="button" data-id="${r.id}" data-status="${s}" aria-pressed="${r.status === s}">${s}</button>`).join('')}</div>
+          <div class="item-actions"><button type="button" class="ai-btn" data-ai="${r.id}" data-name="${esc(r.name)}">AI로 답장 초안 쓰기</button></div>
         </article>`).join('') : '<p class="empty-state">아직 들어온 문의가 없어요. 사이트의 문의 폼으로 들어온 문의가 여기에 쌓여요.</p>';
     }
 
@@ -139,17 +168,66 @@
     document.querySelector('.tabs').addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-tab]'); if (!b) return;
       document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
-      const mem = b.dataset.tab === 'mem';
-      $('inqView').hidden = mem; $('memView').hidden = !mem;
-      showErr('');
-      try { mem ? await loadMembers() : await loadInquiries(); } catch (err) { if (err.message !== '401') showErr(err.message); }
+      openTab(b.dataset.tab);
     });
+
+    async function openTab(tab) {
+      document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === tab));
+      $('inqView').hidden = tab !== 'inq'; $('memView').hidden = tab !== 'mem'; $('aiView').hidden = tab !== 'ai';
+      showErr('');
+      try {
+        if (tab === 'mem') await loadMembers();
+        else if (tab === 'inq') await loadInquiries();
+        else $('q').focus();
+      } catch (err) { if (err.message !== '401') showErr(err.message); }
+    }
+
+    // ── AI 비서 ── 대화(messages)는 서버가 돌려준 그대로 들고 있다가 다시 보낸다.
+    let aiMessages = [];
+    let aiBusy = false;
+    function bubble(cls, text) {
+      const el = document.createElement('div');
+      el.className = 'bubble ' + cls; el.textContent = text;
+      if (cls === 'ai') {
+        const c = document.createElement('button');
+        c.type = 'button'; c.className = 'copy'; c.textContent = '복사';
+        c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text); toast('복사했어요'); } catch { toast('길게 눌러 복사해 주세요'); } });
+        el.appendChild(c);
+      }
+      $('chat').appendChild(el); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return el;
+    }
+    async function ask(question) {
+      question = question.trim();
+      if (!question || aiBusy) return;
+      aiBusy = true; $('askBtn').disabled = true; showErr('');
+      bubble('me', question); $('q').value = '';
+      const wait = bubble('wait', '생각하고 있어요…');
+      try {
+        const data = await api('/api/assistant', { method: 'POST', body: JSON.stringify({ question, messages: aiMessages }) });
+        wait.remove(); bubble('ai', data.text);
+        if (data.messages) aiMessages = data.messages;
+      } catch (err) {
+        wait.remove();
+        if (err.message !== '401') showErr(err.message);
+      } finally { aiBusy = false; $('askBtn').disabled = false; }
+    }
+    $('askForm').addEventListener('submit', (e) => { e.preventDefault(); ask($('q').value); });
+    $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('q').value); } });
+    $('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+    $('resetChat').addEventListener('click', () => { aiMessages = []; $('chat').innerHTML = ''; showErr(''); toast('새 대화를 시작해요'); $('q').focus(); });
 
     $('inqList').addEventListener('click', async (e) => {
       const c = e.target.closest('.contact');
       if (c) {
         try { await navigator.clipboard.writeText(c.dataset.copy); toast('연락처를 복사했어요'); }
         catch { const s = getSelection(); const rg = document.createRange(); rg.selectNodeContents(c); s.removeAllRanges(); s.addRange(rg); }
+        return;
+      }
+      const a = e.target.closest('.ai-btn');
+      if (a) {
+        await openTab('ai');
+        ask(`${a.dataset.ai}번 문의(${a.dataset.name}님)에게 보낼 첫 답장 초안을 써 줘.`);
         return;
       }
       const b = e.target.closest('button[data-status]'); if (!b) return;
