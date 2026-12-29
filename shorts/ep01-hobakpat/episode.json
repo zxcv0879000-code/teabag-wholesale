@@ -1,0 +1,27 @@
+{
+  "title": "오늘 티백 25,000개를 만들었는데, 제 이름은 없습니다",
+  "voice": "필재 (Piljae)",
+  "voice_id": "tc_68257f68bc6e3c161ab5078d",
+  "lines": [
+    {
+      "say": "오늘 티백 이만 오천 개를 만들었는데요, 제 이름은 없어요.",
+      "emotion": "sad",
+      "strength": 0.6
+    },
+    {
+      "say": "호박 십이 점 오 킬로, 팥 십이 점 오 킬로. 오늘은 호박팥차예요.",
+      "emotion": "toneup",
+      "strength": 1
+    },
+    {
+      "say": "이 티백은 셀러님 포장을 입고, 셀러님 이름으로 팔려요.",
+      "emotion": "happy",
+      "strength": 1
+    },
+    {
+      "say": "내일은 무슨 차를 만들까요? 댓글로 골라 주세요.",
+      "emotion": "happy",
+      "strength": 0.8
+    }
+  ]
+}

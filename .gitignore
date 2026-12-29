@@ -4,3 +4,11 @@ node_modules
 
 .vercel
 .env*
+
+shorts/node_modules
+shorts/package-lock.json
+shorts/__pycache__
+shorts/*/voice
+shorts/*/work
+shorts/*/final.mp4
+shorts/*/_tmp.html
